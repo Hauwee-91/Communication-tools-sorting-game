@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sort the Communication Tools</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+
+      --voice-bg: #eff6ff;
+      --voice-border: #3b82f6;
+      --voice-text: #1d4ed8;
+
+      --text-bg: #f0fdf4;
+      --text-border: #22c55e;
+      --text-text: #15803d;
+
+      --video-bg: #fff7ed;
+      --video-border: #f97316;
+      --video-text: #c2410c;
+
+      --success: #16a34a;
+      --error: #dc2626;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.4rem, 2.6vw, 2rem);
+    }
+
+    .title-group p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #f8fafc;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .feedback-banner {
+      min-height: 48px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+    }
+
+    .feedback-banner.ok {
+      border-color: #86efac;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .feedback-banner.err {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .deck-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .deck-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .deck-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .deck-header span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+
+    .tool-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-2px);
+      border-color: #94a3b8;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .tool-card:active {
+      cursor: grabbing;
+    }
+
+    .tool-card.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .tool-card.dragging {
+      opacity: 0.55;
+    }
+
+    .tool-card.shake {
+      animation: shake 0.35s ease;
+      border-color: var(--error);
+      background: #fef2f2;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .tool-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .buckets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .buckets {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bucket {
+      background: var(--card);
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 16px;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .bucket[data-category="voice"] {
+      background: var(--voice-bg);
+      border-color: color-mix(in srgb, var(--voice-border) 55%, white);
+    }
+
+    .bucket[data-category="text"] {
+      background: var(--text-bg);
+      border-color: color-mix(in srgb, var(--text-border) 55%, white);
+    }
+
+    .bucket[data-category="video"] {
+      background: var(--video-bg);
+      border-color: color-mix(in srgb, var(--video-border) 55%, white);
+    }
+
+    .bucket.drag-over,
+    .bucket.target-ready {
+      border-style: solid;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    .bucket[data-category="voice"].drag-over,
+    .bucket[data-category="voice"].target-ready {
+      border-color: var(--voice-border);
+    }
+
+    .bucket[data-category="text"].drag-over,
+    .bucket[data-category="text"].target-ready {
+      border-color: var(--text-border);
+    }
+
+    .bucket[data-category="video"].drag-over,
+    .bucket[data-category="video"].target-ready {
+      border-color: var(--video-border);
+    }
+
+    .bucket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .bucket-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .bucket[data-category="voice"] .bucket-title { color: var(--voice-text); }
+    .bucket[data-category="text"] .bucket-title { color: var(--text-text); }
+    .bucket[data-category="video"] .bucket-title { color: var(--video-text); }
+
+    .bucket-count {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .bucket-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .placed-item {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-left: 5px solid var(--success);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .placed-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-badge {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .empty-hint {
+      color: var(--muted);
+      font-size: 0.86rem;
+      text-align: center;
+      margin: auto 0;
+      padding: 16px 8px;
+    }
+
+    .victory-card {
+      display: none;
+      background: var(--card);
+      border: 2px solid #86efac;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .victory-card.show {
+      display: block;
+    }
+
+    .victory-card h2 {
+      margin: 0 0 8px;
+      color: #166534;
+    }
+
+    .victory-card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>Sort the Communication Tools</h1>
+        <p>Drag each card into a group—or tap a card and tap a group box.</p>
+      </div>
+      <div class="stats">
+        <div class="pill">Sorted: <span id="sortedCount">0</span> / <span id="totalCount">0</span></div>
+        <div class="pill">Score: <span id="scoreVal">0</span></div>
+        <div class="pill">Streak: <span id="streakVal">0</span></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="hintBtn" type="button">💡 Hint</button>
+      <button id="shuffleBtn" type="button">🔀 Shuffle Cards</button>
+      <button id="resetBtn" type="button" class="primary">↺ Reset Game</button>
+    </div>
+
+    <div id="feedback" class="feedback-banner" role="status" aria-live="polite">
+      <span>Select or drag a communication tool below to get started.</span>
+    </div>
+
+    <section class="deck-panel" aria-label="Communication tools to sort">
+      <div class="deck-header">
+        <h2>Tools to Sort</h2>
+        <span id="deckSubtext">Remaining cards</span>
+      </div>
+      <div id="cardDeck" class="cards-grid"></div>
+    </section>
+
+    <section class="buckets" aria-label="Communication categories">
+      <div class="bucket" data-category="voice" tabindex="0" role="button" aria-label="Voice Only category">
+        <div class="bucket-head">
+          <h2 class="bucket-title">Voice Only</h2>
+          <span class="bucket-count" data-count="voice">0</span>
+        </div>
+        <div class="bucket-items" data-list="voice">
+          <div class="empty-hint">Drop or tap to place Voice Only tools</div>
+        </div>
+      </div>
+
+      <div class="bucket" data-category="text" tabindex="0" role="button" aria-label="Reading Text category">
+        <div class="bucket-head">
+          <h2 class="bucket-title">Reading Text</h2>
+          <span class="bucket-count" data-count="text">0</span>
+        </div>
+        <div class="bucket-items" data-list="text">
+          <div class="empty-hint">Drop or tap to place Reading Text tools</div>
+        </div>
+      </div>
+
+      <div class="bucket" data-category="video" tabindex="0" role="button" aria-label="Seeing Live Video category">
+        <div class="bucket-head">
+          <h2 class="bucket-title">Seeing Live Video</h2>
+          <span class="bucket-count" data-count="video">0</span>
+        </div>
+        <div class="bucket-items" data-list="video">
+          <div class="empty-hint">Drop or tap to place Seeing Live Video tools</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="victoryCard" class="victory-card">
+      <h2>🎉 Great Job! All Tools Sorted!</h2>
+      <p id="victorySummary"></p>
+      <button id="playAgainBtn" type="button" class="primary">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const TOOLS = [
+      {
+        id: "voice-note",
+        name: "Voice note",
+        category: "voice",
+        hint: "You record and listen to spoken audio without text or live camera.",
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>`
+      },
+      {
+        id: "telephone-call",
+        name: "Telephone call",
+        category: "voice",
+        hint: "A live phone call uses spoken conversation over sound.",
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.33 1.6.62 2.36a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.76.29 1.55.5 2.36.62A2 2 0 0 1 22 16.92z"/></svg>`
+      },
+      {
+        id: "sms-message",
+        name: "SMS message",
+        category: "text",
+        hint: "Short written words sent to a phone that you read.",
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`
+      },
+      {
+        id: "email-letter",
+        name: "Email letter",
+        category: "text",
+        hint: "A digital message written with words that you open and read.",
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
+      },
+      {
+        id: "video-meeting",
+        name: "Video meeting",
+        category: "video",
+        hint: "Participants see each other moving on camera in real time.",
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`
+      },
+      {
+        id: "tablet-video-call",
+        name: "Tablet video call",
+        category: "video",
+        hint: "A live video call made on a tablet screen.",
+        icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>`
+      }
+    ];
+
+    const CATEGORY_NAMES = {
+      voice: "Voice Only",
+      text: "Reading Text",
+      video: "Seeing Live Video"
+    };
+
+    let deck = [];
+    let placed = { voice: [], text: [], video: [] };
+    let selectedId = null;
+    let draggedId = null;
+    let score = 0;
+    let streak = 0;
+    let mistakes = 0;
+
+    const cardDeckEl = document.getElementById("cardDeck");
+    const feedbackEl = document.getElementById("feedback");
+    const sortedCountEl = document.getElementById("sortedCount");
+    const totalCountEl = document.getElementById("totalCount");
+    const scoreValEl = document.getElementById("scoreVal");
+    const streakValEl = document.getElementById("streakVal");
+    const deckSubtextEl = document.getElementById("deckSubtext");
+    const victoryCardEl = document.getElementById("victoryCard");
+    const victorySummaryEl = document.getElementById("victorySummary");
+
+    totalCountEl.textContent = TOOLS.length;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setFeedback(message, type = "") {
+      feedbackEl.className = "feedback-banner" + (type ? ` ${type}` : "");
+      feedbackEl.innerHTML = `<span>${message}</span>`;
+    }
+
+    function updateStats() {
+      const totalSorted = placed.voice.length + placed.text.length + placed.video.length;
+      sortedCountEl.textContent = totalSorted;
+      scoreValEl.textContent = score;
+      streakValEl.textContent = streak;
+      deckSubtextEl.textContent = deck.length === 0
+        ? "All cards sorted!"
+        : `${deck.length} card${deck.length === 1 ? "" : "s"} remaining`;
+
+      ["voice", "text", "video"].forEach((cat) => {
+        const countEl = document.querySelector(`[data-count="${cat}"]`);
+        if (countEl) countEl.textContent = placed[cat].length;
+      });
+
+      if (totalSorted === TOOLS.length) {
+        victorySummaryEl.textContent = `Final Score: ${score} points • Best Streak: ${streak} • Mistakes: ${mistakes}`;
+        victoryCardEl.classList.add("show");
+      } else {
+        victoryCardEl.classList.remove("show");
+      }
+    }
+
+    function renderDeck() {
+      cardDeckEl.innerHTML = "";
+      deck.forEach((tool) => {
+        const card = document.createElement("div");
+        card.className = "tool-card" + (selectedId === tool.id ? " selected" : "");
+        card.dataset.id = tool.id;
+        card.draggable = true;
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-pressed", selectedId === tool.id);
+        card.setAttribute("aria-label", `${tool.name}. Drag or tap to select.`);
+
+        card.innerHTML = `
+          <div class="icon-box">${tool.icon}</div>
+          <div class="tool-label">${tool.name}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          if (selectedId === tool.id) {
+            selectedId = null;
+            setFeedback("Card deselected. Pick a card to sort.");
+          } else {
+            selectedId = tool.id;
+            setFeedback(`Selected <strong>${tool.name}</strong> — now tap a group box below.`);
+          }
+          syncBucketHighlights();
+          renderDeck();
+        });
+
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            card.click();
+          }
+        });
+
+        card.addEventListener("dragstart", (e) => {
+          draggedId = tool.id;
+          selectedId = tool.id;
+          card.classList.add("dragging");
+          e.dataTransfer.setData("text/plain", tool.id);
+          e.dataTransfer.effectAllowed = "move";
+          syncBucketHighlights();
+        });
+
+        card.addEventListener("dragend", () => {
+          draggedId = null;
+          card.classList.remove("dragging");
+          syncBucketHighlights();
+        });
+
+        cardDeckEl.appendChild(card);
+      });
+    }
+
+    function renderBuckets() {
+      ["voice", "text", "video"].forEach((cat) => {
+        const listEl = document.querySelector(`[data-list="${cat}"]`);
+        const items = placed[cat];
+        if (!listEl) return;
+
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="empty-hint">Drop or tap to place ${CATEGORY_NAMES[cat]} tools</div>`;
+          return;
+        }
+
+        listEl.innerHTML = "";
+        items.forEach((tool) => {
+          const row = document.createElement("div");
+          row.className = "placed-item";
+          row.innerHTML = `
+            <div class="placed-left">
+              ${tool.icon}
+              <span>${tool.name}</span>
+            </div>
+            <span class="check-badge" aria-label="Correct">✓</span>
+          `;
+          listEl.appendChild(row);
+        });
+      });
+    }
+
+    function syncBucketHighlights() {
+      const activeId = draggedId || selectedId;
+      document.querySelectorAll(".bucket").forEach((bucket) => {
+        bucket.classList.toggle("target-ready", Boolean(activeId));
+      });
+    }
+
+    function attemptPlacement(toolId, targetCategory) {
+      const tool = deck.find((t) => t.id === toolId);
+      if (!tool) return;
+
+      if (tool.category === targetCategory) {
+        deck = deck.filter((t) => t.id !== toolId);
+        placed[targetCategory].push(tool);
+        selectedId = null;
+        draggedId = null;
+        streak += 1;
+        score += 10 + (streak - 1) * 2;
+        setFeedback(`Nice! <strong>${tool.name}</strong> belongs in <strong>${CATEGORY_NAMES[targetCategory]}</strong>.`, "ok");
+        syncBucketHighlights();
+        renderDeck();
+        renderBuckets();
+        updateStats();
+      } else {
+        streak = 0;
+        mistakes += 1;
+        score = Math.max(0, score - 3);
+        setFeedback(
+          `Not quite—<strong>${tool.name}</strong> isn't <strong>${CATEGORY_NAMES[targetCategory]}</strong>. ${tool.hint}`,
+          "err"
+        );
+        const cardEl = cardDeckEl.querySelector(`[data-id="${toolId}"]`);
+        if (cardEl) {
+          cardEl.classList.remove("shake");
+          void cardEl.offsetWidth;
+          cardEl.classList.add("shake");
+        }
+        updateStats();
+      }
+    }
+
+    document.querySelectorAll(".bucket").forEach((bucket) => {
+      const cat = bucket.dataset.category;
+
+      bucket.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        bucket.classList.add("drag-over");
+      });
+
+      bucket.addEventListener("dragleave", () => {
+        bucket.classList.remove("drag-over");
+      });
+
+      bucket.addEventListener("drop", (e) => {
+        e.preventDefault();
+        bucket.classList.remove("drag-over");
+        const id = e.dataTransfer.getData("text/plain") || draggedId;
+        if (id) attemptPlacement(id, cat);
+      });
+
+      bucket.addEventListener("click", () => {
+        if (selectedId) {
+          attemptPlacement(selectedId, cat);
+        } else {
+          setFeedback(`Tap a card in <strong>Tools to Sort</strong> first, then tap <strong>${CATEGORY_NAMES[cat]}</strong>.`);
+        }
+      });
+
+      bucket.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && selectedId) {
+          e.preventDefault();
+          attemptPlacement(selectedId, cat);
+        }
+      });
+    });
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      if (deck.length === 0) {
+        setFeedback("All cards are already sorted!");
+        return;
+      }
+      const targetTool = deck.find((t) => t.id === selectedId) || deck[0];
+      selectedId = targetTool.id;
+      renderDeck();
+      syncBucketHighlights();
+      setFeedback(`💡 Hint for <strong>${targetTool.name}</strong>: ${targetTool.hint}`);
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      deck = shuffleArray(deck);
+      renderDeck();
+      setFeedback("Remaining cards shuffled.");
+    });
+
+    function resetGame() {
+      deck = shuffleArray(TOOLS);
+      placed = { voice: [], text: [], video: [] };
+      selectedId = null;
+      draggedId = null;
+      score = 0;
+      streak = 0;
+      mistakes = 0;
+      syncBucketHighlights();
+      renderDeck();
+      renderBuckets();
+      updateStats();
+      setFeedback("New round started! Sort each tool into its group.");
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", resetGame);
+    document.getElementById("playAgainBtn").addEventListener("click", resetGame);
+
+    resetGame();
+  </script>
+</body>
+</html>
